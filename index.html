@@ -1,0 +1,891 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등 5학년 영어 단어 발음 & 스펠링 테스트</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter 및 Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .word-card {
+            transition: all 0.2s ease-in-out;
+        }
+        @media print {
+            body {
+                background-color: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .word-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+    <!-- 상단 헤더 (고정) -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 pt-3 pb-2 shadow-sm">
+        <div class="max-w-lg mx-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">초등 5학년 수준</span>
+                    <h1 class="text-lg font-extrabold text-slate-900 mt-0.5">영어 단어 종합 테스트</h1>
+                </div>
+                <!-- 실시간 점수판 -->
+                <div class="text-right bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                    <div class="text-[10px] font-semibold text-slate-500 uppercase" id="score-label">발음 점수</div>
+                    <div class="text-lg font-extrabold text-indigo-600 leading-none mt-0.5">
+                        <span id="score-display">0</span> <span class="text-xs text-slate-400 font-normal">/ <span id="total-display">9</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 탭 전환 바 (발음 테스트 vs 스펠링 퀴즈) -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mt-3 no-print">
+                <button id="tab-pron" onclick="switchTab('pron')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>1. 발음 테스트</span>
+                </button>
+                <button id="tab-quiz" onclick="switchTab('quiz')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>2. 뜻 보고 영단어 적기</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 컨트롤 바 (공통 도구) -->
+    <div class="max-w-lg mx-auto px-4 pt-3 pb-2 no-print">
+        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+            <!-- 발음 탭 전용: 힌트 토글 버튼 -->
+            <button id="toggle-guide-btn" onclick="toggleTeacherGuide()" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+                <i class="fa-solid fa-eye-slash" id="guide-icon"></i>
+                <span id="guide-text">힌트 숨김</span>
+            </button>
+
+            <!-- 퀴즈 탭 전용: 전체 채점 버튼 -->
+            <button id="check-all-quiz-btn" onclick="checkAllQuiz()" class="hidden flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 active:scale-95 transition">
+                <i class="fa-solid fa-check-double"></i>
+                <span>전체 정답 채점</span>
+            </button>
+
+            <!-- 단어 추가/관리 버튼 -->
+            <button onclick="openEditModal()" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 active:scale-95 transition flex items-center gap-1" title="단어 추가 및 관리">
+                <i class="fa-solid fa-plus"></i>
+                <span>단어 관리</span>
+            </button>
+            
+            <!-- 순서 섞기 버튼 -->
+            <button onclick="shuffleWords()" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition" title="단어 순서 섞기">
+                <i class="fa-solid fa-shuffle"></i>
+            </button>
+
+            <!-- 초기화 버튼 -->
+            <button onclick="resetTest()" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 active:scale-95 transition" title="현재 탭 기록 초기화">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+        <p class="text-xs text-slate-500 mt-2 px-1" id="tab-instruction">
+            💡 단어를 큰 소리로 읽고 스피커 버튼으로 원어민 발음을 확인해 보세요.
+        </p>
+    </div>
+
+    <!-- 메인 컨텐츠 영역: 탭 1 (발음 테스트) -->
+    <main class="max-w-lg mx-auto px-4 mt-2 space-y-3" id="pron-list-container"></main>
+
+    <!-- 메인 컨텐츠 영역: 탭 2 (스펠링 퀴즈) -->
+    <main class="max-w-lg mx-auto px-4 mt-2 space-y-3 hidden" id="quiz-list-container"></main>
+
+    <!-- 하단 고정 결과 확인 및 인쇄 바 -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-3 shadow-lg no-print z-20">
+        <div class="max-w-lg mx-auto flex gap-2">
+            <button onclick="showResultModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-indigo-200 active:scale-98 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-award"></i>
+                <span>최종 결과 확인하기</span>
+            </button>
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl active:scale-98 transition" title="인쇄하기">
+                <i class="fa-solid fa-print"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 결과 요약 모달 -->
+    <div id="result-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl transform transition-all">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto text-3xl mb-3">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900" id="modal-title">테스트 완료!</h2>
+                <p class="text-sm text-slate-500 mt-1" id="modal-subtitle">초등 5학년 영어 평가 결과입니다.</p>
+                
+                <div class="my-5 bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                    <div class="text-3xl font-black text-indigo-600" id="modal-score">0 / 9점</div>
+                    <div class="text-sm font-medium text-slate-600 mt-1" id="modal-feedback">참 잘했어요!</div>
+                </div>
+
+                <!-- 틀린 단어 복습 영역 -->
+                <div id="wrong-words-box" class="text-left mb-5 hidden">
+                    <div class="text-xs font-bold text-rose-600 mb-1.5">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i>다시 복습할 단어 (터치하면 발음 재생):
+                    </div>
+                    <div id="wrong-words-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <button onclick="closeResultModal()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 단어 추가/관리 모달 -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="text-lg font-extrabold text-slate-900">단어 추가 및 관리</h2>
+                <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 새 단어 입력 폼 -->
+            <div class="mt-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+                <div class="text-xs font-bold text-indigo-600">새 단어 추가하기</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="new-word" placeholder="영어 단어 (예: apple)" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="new-meaning" placeholder="한국어 뜻 (예: 사과)" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="new-pron" placeholder="한글 발음 (예: [애플])" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="new-tip" placeholder="발음 팁 (선택사항)" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+                <button onclick="addNewWord()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> 목록에 추가하기
+                </button>
+            </div>
+
+            <!-- 현재 등록된 단어 목록 (삭제 가능) -->
+            <div class="mt-4 flex-1 overflow-y-auto pr-1">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-500">현재 단어 목록 (<span id="edit-count">9</span>개)</span>
+                    <div class="flex items-center gap-3">
+                        <button onclick="clearAllWords()" class="text-xs text-slate-400 hover:text-rose-500 hover:underline font-medium">전체 비우기</button>
+                        <button onclick="restoreDefaultWords()" class="text-xs text-indigo-600 hover:underline font-bold">기본 9단어 복구</button>
+                    </div>
+                </div>
+                <div id="edit-word-list" class="space-y-1.5"></div>
+            </div>
+
+            <button onclick="closeEditModal()" class="mt-4 w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition">
+                완료
+            </button>
+        </div>
+    </div>
+
+    <!-- 안내 메시지 토스트 -->
+    <div id="toast" class="fixed top-16 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        메시지
+    </div>
+
+    <script>
+        // 기본 9개 테스트 단어 데이터
+        const initialWords = [
+            {
+                id: 1,
+                word: "accident",
+                meaning: "사고",
+                koreanPron: "[액시던트]",
+                tip: "첫음절(애) 강세 및 3음절(액-시-던트) 구분",
+                isOriginal: true,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 2,
+                word: "these",
+                meaning: "이것들",
+                koreanPron: "[디즈]",
+                tip: "disease와 앞뒤 소리가 비슷하므로 1음절(디즈)로 짧게 발음",
+                isOriginal: false,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 3,
+                word: "courses",
+                meaning: "과정들, 코스들",
+                koreanPron: "[코시즈]",
+                tip: "s 소리를 성대 울림 없는 [스]로 발음",
+                isOriginal: false,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 4,
+                word: "disease",
+                meaning: "병, 질병",
+                koreanPron: "[디지즈]",
+                tip: "두 번째 음절(지)에 강세를 두고 끝소리 [즈] 발음",
+                isOriginal: true,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 5,
+                word: "accent",
+                meaning: "억양, 강세",
+                koreanPron: "[액센트]",
+                tip: "accident와 헷갈리지 않고 2음절(액-센트)로 발음",
+                isOriginal: false,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 6,
+                word: "causes",
+                meaning: "원인들",
+                koreanPron: "[코지즈]",
+                tip: "courses와 달리 s를 성대가 울리는 [즈]로 발음",
+                isOriginal: true,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 7,
+                word: "please",
+                meaning: "제발, 기쁘게 하다",
+                koreanPron: "[플리즈]",
+                tip: "disease, these와 똑같이 끝을 [~이즈]로 길게 발음",
+                isOriginal: false,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 8,
+                word: "because",
+                meaning: "왜냐하면",
+                koreanPron: "[비코즈]",
+                tip: "뒤쪽(코)에 강세를 두고 끝을 [즈]로 마무리",
+                isOriginal: false,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            },
+            {
+                id: 9,
+                word: "incident",
+                meaning: "사건, 일",
+                koreanPron: "[인시던트]",
+                tip: "첫음절을 애가 아닌 [인]으로 정확히 발음",
+                isOriginal: false,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            }
+        ];
+
+        // 상태 관리 변수
+        const STORAGE_KEY = 'english_pron_quiz_words_v4';
+        let words = loadWords();
+        let activeTab = 'pron'; // 'pron' (발음 테스트) 또는 'quiz' (스펠링 퀴즈)
+        let showGuide = false;
+
+        function loadWords() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved !== null) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        return parsed.map(item => ({
+                            quizInput: "",
+                            quizResult: null,
+                            ...item
+                        }));
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            return JSON.parse(JSON.stringify(initialWords));
+        }
+
+        function saveWords() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // 토스트 알림
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // 탭 전환 (1. 발음 테스트 / 2. 스펠링 퀴즈)
+        function switchTab(tab) {
+            activeTab = tab;
+            const tabPronBtn = document.getElementById('tab-pron');
+            const tabQuizBtn = document.getElementById('tab-quiz');
+            const pronContainer = document.getElementById('pron-list-container');
+            const quizContainer = document.getElementById('quiz-list-container');
+            const toggleGuideBtn = document.getElementById('toggle-guide-btn');
+            const checkAllQuizBtn = document.getElementById('check-all-quiz-btn');
+            const instructionEl = document.getElementById('tab-instruction');
+            const scoreLabelEl = document.getElementById('score-label');
+
+            if (tab === 'pron') {
+                tabPronBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-1.5';
+                tabQuizBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5';
+                pronContainer.classList.remove('hidden');
+                quizContainer.classList.add('hidden');
+                toggleGuideBtn.classList.remove('hidden');
+                checkAllQuizBtn.classList.add('hidden');
+                scoreLabelEl.innerText = '발음 점수';
+                instructionEl.innerText = '💡 단어를 큰 소리로 읽고 스피커 버튼으로 원어민 발음을 확인해 보세요.';
+            } else {
+                tabQuizBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-1.5';
+                tabPronBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5';
+                quizContainer.classList.remove('hidden');
+                pronContainer.classList.add('hidden');
+                toggleGuideBtn.classList.add('hidden');
+                checkAllQuizBtn.classList.remove('hidden');
+                scoreLabelEl.innerText = '스펠링 점수';
+                instructionEl.innerText = '✏️ 한국어 뜻을 보고 알맞은 영어 단어를 입력한 뒤 확인 버튼을 누르세요.';
+            }
+
+            renderCurrentView();
+        }
+
+        function renderCurrentView() {
+            if (activeTab === 'pron') {
+                renderPronWords();
+            } else {
+                renderQuizWords();
+            }
+            updateScore();
+        }
+
+        // 탭 1: 발음 테스트 카드 렌더링
+        function renderPronWords() {
+            const container = document.getElementById('pron-list-container');
+            container.innerHTML = '';
+
+            if (words.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-white rounded-2xl border-2 border-dashed border-slate-200">
+                        <p class="text-sm font-bold text-slate-500 mb-3">현재 등록된 단어가 없습니다.</p>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="restoreDefaultWords()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition">
+                                기본 9단어 다시 불러오기
+                            </button>
+                            <button onclick="openEditModal()" class="px-4 py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl hover:bg-emerald-100 transition">
+                                + 새 단어 추가
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            words.forEach((item, index) => {
+                let borderClass = 'border-slate-200 bg-white';
+                if (item.status === 'correct') borderClass = 'border-emerald-400 bg-emerald-50/40';
+                if (item.status === 'wrong') borderClass = 'border-rose-400 bg-rose-50/40';
+
+                const card = document.createElement('div');
+                card.className = `word-card rounded-2xl p-4 border-2 shadow-sm ${borderClass}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <!-- 번호 및 단어 -->
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                                ${index + 1}
+                            </span>
+                            <div class="truncate">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-2xl font-extrabold tracking-tight text-slate-900">${item.word}</span>
+                                    ${item.isOriginal ? '<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded shrink-0">노트단어</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 우측 컨트롤: 원어민 발음 듣기 + O/X 채점 버튼 -->
+                        <div class="flex items-center gap-1.5 shrink-0 no-print">
+                            <button id="speak-btn-${item.id}" onclick="speakWord('${item.word}', ${item.id})" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 active:scale-90 transition flex items-center justify-center" title="원어민 발음 듣기">
+                                <i class="fa-solid fa-volume-high text-base"></i>
+                            </button>
+
+                            <button onclick="markWord(${item.id}, 'correct')" class="w-10 h-10 rounded-xl font-bold text-base transition active:scale-90 flex items-center justify-center ${item.status === 'correct' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200' : 'bg-slate-100 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}" title="정답 (O)">
+                                <i class="fa-solid fa-o"></i>
+                            </button>
+
+                            <button onclick="markWord(${item.id}, 'wrong')" class="w-10 h-10 rounded-xl font-bold text-base transition active:scale-90 flex items-center justify-center ${item.status === 'wrong' ? 'bg-rose-500 text-white shadow-md shadow-rose-200' : 'bg-slate-100 text-slate-400 hover:bg-rose-50 hover:text-rose-600'}" title="오답 (X)">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 채점 힌트 영역 (토글 가능) -->
+                    <div class="${showGuide ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-slate-200/80 text-xs">
+                        <div class="flex items-center justify-between text-slate-700 font-bold mb-1">
+                            <span>뜻: <span class="text-indigo-600">${item.meaning}</span></span>
+                            <span class="bg-slate-100 px-2 py-0.5 rounded text-slate-800">${item.koreanPron}</span>
+                        </div>
+                        <p class="text-slate-500 leading-relaxed">
+                            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>${item.tip || '정확한 강세에 유의하여 발음하세요.'}
+                        </p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 탭 2: 한국어 뜻 보고 영단어 적기 퀴즈 렌더링
+        function renderQuizWords() {
+            const container = document.getElementById('quiz-list-container');
+            container.innerHTML = '';
+
+            if (words.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-white rounded-2xl border-2 border-dashed border-slate-200">
+                        <p class="text-sm font-bold text-slate-500 mb-3">현재 등록된 단어가 없습니다.</p>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="restoreDefaultWords()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition">
+                                기본 9단어 다시 불러오기
+                            </button>
+                            <button onclick="openEditModal()" class="px-4 py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl hover:bg-emerald-100 transition">
+                                + 새 단어 추가
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            words.forEach((item, index) => {
+                let borderClass = 'border-slate-200 bg-white';
+                if (item.quizResult === true) borderClass = 'border-emerald-400 bg-emerald-50/40';
+                if (item.quizResult === false) borderClass = 'border-rose-400 bg-rose-50/40';
+
+                const card = document.createElement('div');
+                card.className = `word-card rounded-2xl p-4 border-2 shadow-sm ${borderClass}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center shrink-0">
+                                ${index + 1}
+                            </span>
+                            <div>
+                                <div class="text-base sm:text-lg font-extrabold text-slate-900">${item.meaning}</div>
+                            </div>
+                        </div>
+                        <button id="speak-quiz-btn-${item.id}" onclick="speakWord('${item.word}', ${item.id}, true)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 active:scale-90 transition flex items-center justify-center shrink-0" title="발음 힌트 듣기">
+                            <i class="fa-solid fa-volume-high text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- 스펠링 입력창 & 확인 버튼 -->
+                    <div class="flex items-center gap-2">
+                        <input 
+                            type="text" 
+                            id="quiz-input-${item.id}" 
+                            value="${item.quizInput || ''}" 
+                            oninput="updateQuizInput(${item.id}, this.value)"
+                            onkeydown="if(event.key === 'Enter') checkSingleQuiz(${item.id})"
+                            placeholder="영어 스펠링 입력..." 
+                            autocomplete="off" 
+                            autocapitalize="none" 
+                            spellcheck="false"
+                            class="flex-1 px-3.5 py-2.5 text-base font-bold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-indigo-500 transition"
+                        >
+                        <button onclick="checkSingleQuiz(${item.id})" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold active:scale-95 transition shrink-0">
+                            확인
+                        </button>
+                    </div>
+
+                    <!-- 채점 결과 피드백 영역 -->
+                    ${item.quizResult !== null ? `
+                        <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold">
+                            ${item.quizResult 
+                                ? `<span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>정답입니다! (${item.word})</span>` 
+                                : `<span class="text-rose-600"><i class="fa-solid fa-circle-xmark mr-1"></i>오답! 정답: <span class="underline text-slate-900 text-sm ml-1">${item.word}</span></span>`
+                            }
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 스펠링 입력값 저장
+        function updateQuizInput(id, val) {
+            const target = words.find(w => w.id === id);
+            if (target) {
+                target.quizInput = val;
+                saveWords();
+            }
+        }
+
+        // 개별 스펠링 퀴즈 채점
+        function checkSingleQuiz(id) {
+            const target = words.find(w => w.id === id);
+            if (!target) return;
+
+            const userAns = (target.quizInput || '').trim().toLowerCase();
+            if (!userAns) {
+                showToast('영어 단어를 먼저 입력해 주세요!');
+                return;
+            }
+
+            const correctAns = target.word.trim().toLowerCase();
+            target.quizResult = (userAns === correctAns);
+            saveWords();
+            renderQuizWords();
+            updateScore();
+
+            if (target.quizResult) {
+                speakWord(target.word, target.id, true);
+            }
+        }
+
+        // 전체 스펠링 퀴즈 일괄 채점
+        function checkAllQuiz() {
+            if (words.length === 0) return;
+            words.forEach(w => {
+                const userAns = (w.quizInput || '').trim().toLowerCase();
+                const correctAns = w.word.trim().toLowerCase();
+                w.quizResult = (userAns !== '' && userAns === correctAns);
+            });
+            saveWords();
+            renderQuizWords();
+            updateScore();
+            showToast('전체 채점이 완료되었습니다!');
+        }
+
+        // 원어민 음성 재생 (Web Speech API)
+        function speakWord(text, id, isQuiz = false) {
+            const btnId = isQuiz ? `speak-quiz-btn-${id}` : `speak-btn-${id}`;
+            const btn = document.getElementById(btnId);
+
+            if (!('speechSynthesis' in window)) {
+                showToast('이 기기에서는 음성 재생을 지원하지 않습니다.');
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85;
+
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(v => v.lang.includes('en-US')) || voices.find(v => v.lang.includes('en'));
+                if (enVoice) utterance.voice = enVoice;
+
+                if (btn) {
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                }
+
+                utterance.onend = () => {
+                    if (btn) {
+                        btn.classList.remove('bg-indigo-600', 'text-white');
+                        btn.classList.add('bg-slate-100', 'text-slate-600');
+                    }
+                };
+                utterance.onerror = () => {
+                    if (btn) {
+                        btn.classList.remove('bg-indigo-600', 'text-white');
+                        btn.classList.add('bg-slate-100', 'text-slate-600');
+                    }
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                showToast('무음 모드를 해제하거나 외부 브라우저로 열어주세요.');
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        // O / X 채점 처리 (발음 탭)
+        function markWord(id, status) {
+            const target = words.find(w => w.id === id);
+            if (target) {
+                target.status = (target.status === status) ? null : status;
+                saveWords();
+                renderPronWords();
+                updateScore();
+            }
+        }
+
+        // 실시간 점수 업데이트
+        function updateScore() {
+            let correctCount = 0;
+            if (activeTab === 'pron') {
+                correctCount = words.filter(w => w.status === 'correct').length;
+            } else {
+                correctCount = words.filter(w => w.quizResult === true).length;
+            }
+            document.getElementById('score-display').innerText = correctCount;
+            document.getElementById('total-display').innerText = words.length;
+        }
+
+        // 힌트 보이기/숨기기 토글
+        function toggleTeacherGuide() {
+            showGuide = !showGuide;
+            const icon = document.getElementById('guide-icon');
+            const text = document.getElementById('guide-text');
+            const btn = document.getElementById('toggle-guide-btn');
+
+            if (showGuide) {
+                icon.className = 'fa-solid fa-eye text-indigo-600';
+                text.innerText = '힌트 표시중';
+                btn.classList.add('bg-indigo-50', 'text-indigo-700');
+                btn.classList.remove('bg-slate-100', 'text-slate-700');
+            } else {
+                icon.className = 'fa-solid fa-eye-slash';
+                text.innerText = '힌트 숨김';
+                btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            }
+            renderPronWords();
+        }
+
+        // 단어 순서 무작위 섞기
+        function shuffleWords() {
+            if (words.length <= 1) return;
+            for (let i = words.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [words[i], words[j]] = [words[j], words[i]];
+            }
+            saveWords();
+            renderCurrentView();
+            showToast('단어 순서가 무작위로 섞였습니다!');
+        }
+
+        // 현재 탭 기록 초기화
+        function resetTest() {
+            if (activeTab === 'pron') {
+                words.forEach(w => w.status = null);
+            } else {
+                words.forEach(w => {
+                    w.quizInput = "";
+                    w.quizResult = null;
+                });
+            }
+            saveWords();
+            renderCurrentView();
+            showToast('현재 탭의 기록이 초기화되었습니다.');
+        }
+
+        // --- 단어 추가 및 관리 모달 기능 ---
+        function openEditModal() {
+            renderEditList();
+            const modal = document.getElementById('edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderEditList() {
+            const listEl = document.getElementById('edit-word-list');
+            document.getElementById('edit-count').innerText = words.length;
+            listEl.innerHTML = '';
+
+            if (words.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">등록된 단어가 없습니다. 위에서 새 단어를 추가하거나 기본 9단어를 복구하세요.</div>`;
+                return;
+            }
+
+            words.forEach((w, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200';
+                row.innerHTML = `
+                    <div class="truncate pr-2">
+                        <span class="text-xs font-bold text-slate-400 mr-1.5">${idx + 1}.</span>
+                        <span class="font-bold text-slate-800 text-sm">${w.word}</span>
+                        <span class="text-xs text-slate-500 ml-1">(${w.meaning})</span>
+                    </div>
+                    <button onclick="deleteWord(${w.id})" class="text-rose-500 hover:bg-rose-100 w-7 h-7 rounded-lg flex items-center justify-center transition shrink-0" title="삭제">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        function addNewWord() {
+            const wordInput = document.getElementById('new-word');
+            const meaningInput = document.getElementById('new-meaning');
+            const pronInput = document.getElementById('new-pron');
+            const tipInput = document.getElementById('new-tip');
+
+            const wordVal = wordInput.value.trim();
+            const meaningVal = meaningInput.value.trim();
+            let pronVal = pronInput.value.trim();
+            const tipVal = tipInput.value.trim();
+
+            if (!wordVal || !meaningVal) {
+                showToast('영어 단어와 한국어 뜻을 모두 입력해 주세요.');
+                return;
+            }
+
+            if (pronVal && !pronVal.startsWith('[')) {
+                pronVal = `[${pronVal}]`;
+            }
+
+            const newId = words.length > 0 ? Math.max(...words.map(w => w.id)) + 1 : 1;
+            words.push({
+                id: newId,
+                word: wordVal,
+                meaning: meaningVal,
+                koreanPron: pronVal || '[발음 듣기 참고]',
+                tip: tipVal || '스피커 버튼을 눌러 원어민 발음을 따라 읽어보세요.',
+                isOriginal: false,
+                status: null,
+                quizInput: "",
+                quizResult: null
+            });
+
+            wordInput.value = '';
+            meaningInput.value = '';
+            pronInput.value = '';
+            tipInput.value = '';
+
+            saveWords();
+            renderEditList();
+            renderCurrentView();
+            showToast(`'${wordVal}' 단어가 추가되었습니다!`);
+        }
+
+        function deleteWord(id) {
+            words = words.filter(w => w.id !== id);
+            saveWords();
+            renderEditList();
+            renderCurrentView();
+        }
+
+        function clearAllWords() {
+            words = [];
+            saveWords();
+            renderEditList();
+            renderCurrentView();
+            showToast('모든 단어가 삭제되었습니다.');
+        }
+
+        function restoreDefaultWords() {
+            words = JSON.parse(JSON.stringify(initialWords));
+            saveWords();
+            renderEditList();
+            renderCurrentView();
+            showToast('기본 9개 단어로 복원되었습니다.');
+        }
+
+        // 결과 모달 열기
+        function showResultModal() {
+            if (words.length === 0) {
+                showToast('등록된 단어가 없습니다. 먼저 단어를 추가해 주세요.');
+                return;
+            }
+
+            let correct = 0;
+            let wrongWords = [];
+
+            if (activeTab === 'pron') {
+                correct = words.filter(w => w.status === 'correct').length;
+                wrongWords = words.filter(w => w.status === 'wrong');
+                document.getElementById('modal-title').innerText = '발음 테스트 결과';
+            } else {
+                correct = words.filter(w => w.quizResult === true).length;
+                wrongWords = words.filter(w => w.quizResult === false);
+                document.getElementById('modal-title').innerText = '스펠링 퀴즈 결과';
+            }
+
+            const total = words.length;
+            document.getElementById('modal-score').innerText = `${correct} / ${total}점`;
+
+            const ratio = correct / total;
+            let feedback = "";
+            if (correct === total) {
+                feedback = "완벽해요! 모든 문제를 정확하게 맞혔습니다! 🎉";
+            } else if (ratio >= 0.75) {
+                feedback = "아주 훌륭해요! 헷갈린 단어만 한 번 더 복습해 볼까요? 👏";
+            } else {
+                feedback = "좋아요! 틀린 단어의 소리와 철자를 다시 확인해 봅시다! 💪";
+            }
+            document.getElementById('modal-feedback').innerText = feedback;
+
+            const wrongBox = document.getElementById('wrong-words-box');
+            const wrongList = document.getElementById('wrong-words-list');
+            wrongList.innerHTML = '';
+
+            if (wrongWords.length > 0) {
+                wrongBox.classList.remove('hidden');
+                wrongWords.forEach(w => {
+                    const badge = document.createElement('button');
+                    badge.onclick = () => speakWord(w.word, w.id);
+                    badge.className = 'bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 hover:bg-rose-100';
+                    badge.innerHTML = `<i class="fa-solid fa-volume-high text-[10px]"></i> ${w.word} (${w.meaning})`;
+                    wrongList.appendChild(badge);
+                });
+            } else {
+                wrongBox.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('result-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResultModal() {
+            const modal = document.getElementById('result-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 초기 렌더링 실행
+        window.onload = function() {
+            renderCurrentView();
+        };
+    </script>
+</body>
+</html>
+```
