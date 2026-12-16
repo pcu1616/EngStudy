@@ -1,28 +1,40 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>초등 5학년 영어 단어 발음 & 스펠링 테스트</title>
+    <title>한교동과 함께하는 초등 5학년 영어 단어 테스트</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter 및 Noto Sans KR -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Inter, Jua(귀여운 제목용) 및 Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Font Awesome 아이콘 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
             font-family: 'Inter', 'Noto Sans KR', sans-serif;
-            background-color: #f8fafc;
+            background-color: #ecfeff; /* 연한 아쿠아 민트 배경 */
+            background-image: radial-gradient(#a5f3fc 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
             -webkit-tap-highlight-color: transparent;
         }
+        .font-cute {
+            font-family: 'Jua', 'Noto Sans KR', sans-serif;
+        }
         .word-card {
-            transition: all 0.2s ease-in-out;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
         }
         @media print {
             body {
-                background-color: white;
+                background: white !important;
             }
             .no-print {
                 display: none !important;
@@ -35,36 +47,47 @@
         }
     </style>
 </head>
-<body class="text-slate-800 pb-24">
+<body class="text-slate-800 pb-28">
 
-    <!-- 상단 헤더 (고정) -->
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 pt-3 pb-2 shadow-sm">
+    <!-- 상단 헤더 (한교동 테마) -->
+    <header class="sticky top-0 z-20 bg-gradient-to-r from-teal-500 via-cyan-500 to-teal-500 text-white px-4 pt-3 pb-3 shadow-md rounded-b-3xl">
         <div class="max-w-lg mx-auto">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">초등 5학년 수준</span>
-                    <h1 class="text-lg font-extrabold text-slate-900 mt-0.5">영어 단어 종합 테스트</h1>
+            <div class="flex items-center justify-between gap-2">
+                <!-- 좌측: 한교동 캐릭터 & 타이틀 -->
+                <div class="flex items-center gap-2.5">
+                    <!-- 공부하는 한교동 이미지 -->
+                    <div class="w-13 h-13 bg-white rounded-2xl p-0.5 shadow-md flex items-center justify-center shrink-0 animate-float border-2 border-cyan-200 overflow-hidden">
+                        <img src="1797428371909.png" alt="공부하는 한교동" class="w-12 h-12 object-cover rounded-xl">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold bg-white/25 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">초등 5학년 영어</span>
+                            <span class="text-[11px] font-bold bg-rose-400 text-white px-2 py-0.5 rounded-full shadow-sm">한교동 에디션</span>
+                        </div>
+                        <h1 class="text-xl font-cute tracking-wide text-white drop-shadow-sm mt-0.5">영어 단어 종합 테스트</h1>
+                    </div>
                 </div>
-                <!-- 실시간 점수판 -->
-                <div class="text-right bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
-                    <div class="text-[10px] font-semibold text-slate-500 uppercase" id="score-label">발음 점수</div>
-                    <div class="text-lg font-extrabold text-indigo-600 leading-none mt-0.5">
-                        <span id="score-display">0</span> <span class="text-xs text-slate-400 font-normal">/ <span id="total-display">9</span></span>
+
+                <!-- 우측: 실시간 점수판 -->
+                <div class="text-right bg-white text-slate-800 px-3 py-1.5 rounded-2xl shadow-sm border-2 border-cyan-200 shrink-0">
+                    <div class="text-[10px] font-extrabold text-teal-600 uppercase" id="score-label">발음 점수</div>
+                    <div class="text-lg font-black text-rose-500 leading-none mt-0.5">
+                        <span id="score-display">0</span> <span class="text-xs text-slate-400 font-bold">/ <span id="total-display">9</span></span>
                     </div>
                 </div>
             </div>
 
             <!-- 탭 전환 바 (발음 테스트 vs 스펠링 퀴즈 vs 결과 기록) -->
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mt-3 no-print">
-                <button id="tab-pron" onclick="switchTab('pron')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-volume-high"></i>
+            <div class="grid grid-cols-3 gap-1.5 bg-teal-700/40 p-1.5 rounded-2xl mt-3 no-print backdrop-blur-sm">
+                <button id="tab-pron" onclick="switchTab('pron')" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-700 shadow-sm transition flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-volume-high text-rose-500"></i>
                     <span>1. 발음</span>
                 </button>
-                <button id="tab-quiz" onclick="switchTab('quiz')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1">
+                <button id="tab-quiz" onclick="switchTab('quiz')" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:bg-white/15 transition flex items-center justify-center gap-1">
                     <i class="fa-solid fa-pen-to-square"></i>
                     <span>2. 스펠링</span>
                 </button>
-                <button id="tab-history" onclick="switchTab('history')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1">
+                <button id="tab-history" onclick="switchTab('history')" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:bg-white/15 transition flex items-center justify-center gap-1">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                     <span>3. 결과 기록</span>
                 </button>
@@ -74,38 +97,43 @@
 
     <!-- 컨트롤 바 (공통 도구) -->
     <div id="controls-bar" class="max-w-lg mx-auto px-4 pt-3 pb-2 no-print">
-        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-2xl shadow-sm border-2 border-cyan-200/80">
             <!-- 발음 탭 전용: 힌트 토글 버튼 -->
-            <button id="toggle-guide-btn" onclick="toggleTeacherGuide()" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+            <button id="toggle-guide-btn" onclick="toggleTeacherGuide()" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-50 text-teal-700 hover:bg-cyan-100 active:scale-95 transition">
                 <i class="fa-solid fa-eye-slash" id="guide-icon"></i>
                 <span id="guide-text">힌트 숨김</span>
             </button>
 
             <!-- 퀴즈 탭 전용: 전체 채점 버튼 -->
-            <button id="check-all-quiz-btn" onclick="checkAllQuiz()" class="hidden flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 active:scale-95 transition">
+            <button id="check-all-quiz-btn" onclick="checkAllQuiz()" class="hidden flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-teal-500 text-white hover:bg-teal-600 active:scale-95 transition shadow-sm">
                 <i class="fa-solid fa-check-double"></i>
                 <span>전체 정답 채점</span>
             </button>
 
             <!-- 단어 추가/관리 버튼 -->
-            <button onclick="openEditModal()" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 active:scale-95 transition flex items-center gap-1" title="단어 추가 및 관리">
+            <button onclick="openEditModal()" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-95 transition flex items-center gap-1" title="단어 추가 및 관리">
                 <i class="fa-solid fa-plus"></i>
                 <span>단어 관리</span>
             </button>
             
             <!-- 순서 섞기 버튼 -->
-            <button onclick="shuffleWords()" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition" title="단어 순서 섞기">
+            <button onclick="shuffleWords()" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-cyan-50 text-teal-700 hover:bg-cyan-100 active:scale-95 transition" title="단어 순서 섞기">
                 <i class="fa-solid fa-shuffle"></i>
             </button>
 
             <!-- 초기화 버튼 -->
-            <button onclick="resetTest()" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 active:scale-95 transition" title="현재 탭 기록 초기화">
+            <button onclick="resetTest()" class="py-2.5 px-3 rounded-xl text-sm font-bold bg-rose-50 text-rose-500 hover:bg-rose-100 active:scale-95 transition" title="현재 탭 기록 초기화">
                 <i class="fa-solid fa-rotate-right"></i>
             </button>
         </div>
-        <p class="text-xs text-slate-500 mt-2 px-1" id="tab-instruction">
-            💡 단어를 큰 소리로 읽고 스피커 버튼으로 원어민 발음을 확인해 보세요.
-        </p>
+
+        <!-- 한교동 말풍선 안내 메시지 -->
+        <div class="mt-2.5 bg-white/95 border-2 border-cyan-200 rounded-2xl px-3 py-2 flex items-center gap-2.5 shadow-xs">
+            <img src="1797428374293.png" alt="단어카드 맞추기 한교동" class="w-10 h-10 object-cover rounded-xl border border-cyan-200 shrink-0 bg-cyan-50">
+            <p class="text-xs font-bold text-teal-800 leading-snug" id="tab-instruction">
+                단어를 큰 소리로 읽고 스피커 버튼으로 원어민 발음을 확인해 보세요!
+            </p>
+        </div>
     </div>
 
     <!-- 메인 컨텐츠 영역: 탭 1 (발음 테스트) -->
@@ -118,31 +146,37 @@
     <main class="max-w-lg mx-auto px-4 mt-3 space-y-3 hidden" id="history-list-container"></main>
 
     <!-- 하단 고정 결과 확인 및 인쇄 바 -->
-    <div id="bottom-action-bar" class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-3 shadow-lg no-print z-20">
+    <div id="bottom-action-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-cyan-200 p-3 shadow-lg no-print z-20">
         <div class="max-w-lg mx-auto flex gap-2">
-            <button onclick="showResultModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-indigo-200 active:scale-98 transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-award"></i>
+            <button onclick="showResultModal()" class="flex-1 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-extrabold py-3 px-4 rounded-2xl shadow-md shadow-teal-200 active:scale-98 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-award text-amber-200 text-lg"></i>
                 <span>시험 완료 및 결과 기록</span>
             </button>
-            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl active:scale-98 transition" title="인쇄하기">
+            <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-2xl active:scale-98 transition" title="인쇄하기">
                 <i class="fa-solid fa-print"></i>
             </button>
         </div>
     </div>
 
-    <!-- 결과 요약 모달 -->
+    <!-- 결과 요약 모달 (한교동 & 사유리 축하 일러스트 포함) -->
     <div id="result-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl transform transition-all">
-            <div class="text-center">
-                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto text-3xl mb-3">
-                    <i class="fa-solid fa-star"></i>
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-cyan-200 transform transition-all relative overflow-hidden">
+            <!-- 상단 장식 물방울 -->
+            <div class="absolute -top-6 -left-6 w-20 h-20 bg-cyan-100 rounded-full opacity-60"></div>
+            <div class="absolute -top-4 -right-4 w-16 h-16 bg-rose-100 rounded-full opacity-60"></div>
+
+            <div class="text-center relative z-10">
+                <!-- 정답 맞추고 환호하는 한교동 이미지 -->
+                <div class="w-28 h-28 mx-auto mb-2 rounded-3xl overflow-hidden border-4 border-cyan-200 shadow-md bg-cyan-50">
+                    <img src="1797428378548.png" alt="환호하는 한교동" class="w-full h-full object-cover">
                 </div>
-                <h2 class="text-xl font-extrabold text-slate-900" id="modal-title">테스트 완료!</h2>
-                <p class="text-sm text-slate-500 mt-1" id="modal-subtitle">결과가 '3. 결과 기록' 탭에 자동 저장되었습니다.</p>
+
+                <h2 class="text-2xl font-cute text-teal-700" id="modal-title">테스트 완료!</h2>
+                <p class="text-xs text-slate-500 mt-0.5" id="modal-subtitle">결과가 '3. 결과 기록' 탭에 자동 저장되었습니다.</p>
                 
-                <div class="my-5 bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                    <div class="text-3xl font-black text-indigo-600" id="modal-score">0 / 9점</div>
-                    <div class="text-sm font-medium text-slate-600 mt-1" id="modal-feedback">참 잘했어요!</div>
+                <div class="my-4 bg-gradient-to-br from-cyan-50 to-teal-50 rounded-2xl p-4 border-2 border-cyan-200">
+                    <div class="text-3xl font-black text-rose-500" id="modal-score">0 / 9점</div>
+                    <div class="text-sm font-bold text-teal-800 mt-1" id="modal-feedback">참 잘했어요!</div>
                 </div>
 
                 <!-- 틀린 단어 복습 영역 -->
@@ -154,10 +188,10 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <button onclick="goToHistoryFromModal()" class="flex-1 bg-indigo-50 text-indigo-700 font-bold py-3 rounded-xl hover:bg-indigo-100 transition text-sm">
+                    <button onclick="goToHistoryFromModal()" class="flex-1 bg-cyan-100 text-teal-800 font-bold py-3 rounded-2xl hover:bg-cyan-200 transition text-sm">
                         기록 페이지 보기
                     </button>
-                    <button onclick="closeResultModal()" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition text-sm">
+                    <button onclick="closeResultModal()" class="flex-1 bg-teal-600 text-white font-bold py-3 rounded-2xl hover:bg-teal-700 transition text-sm shadow-sm">
                         확인
                     </button>
                 </div>
@@ -167,26 +201,29 @@
 
     <!-- 단어 추가/관리 모달 -->
     <div id="edit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h2 class="text-lg font-extrabold text-slate-900">단어 추가 및 관리</h2>
-                <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-cyan-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-cyan-100">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🐟</span>
+                    <h2 class="text-xl font-cute text-teal-800">단어 추가 및 관리</h2>
+                </div>
+                <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-cyan-50 text-teal-600 flex items-center justify-center hover:bg-cyan-100">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <!-- 새 단어 입력 폼 -->
-            <div class="mt-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-                <div class="text-xs font-bold text-indigo-600">새 단어 추가하기</div>
+            <div class="mt-3 bg-cyan-50/70 p-3.5 rounded-2xl border border-cyan-200 space-y-2.5">
+                <div class="text-xs font-extrabold text-teal-700">새 단어 추가하기</div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="new-word" placeholder="영어 단어 (예: apple)" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
-                    <input type="text" id="new-meaning" placeholder="한국어 뜻 (예: 사과)" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="new-word" placeholder="영어 단어 (예: apple)" class="w-full px-3 py-2 text-sm bg-white border border-cyan-300 rounded-xl focus:outline-none focus:border-teal-500">
+                    <input type="text" id="new-meaning" placeholder="한국어 뜻 (예: 사과)" class="w-full px-3 py-2 text-sm bg-white border border-cyan-300 rounded-xl focus:outline-none focus:border-teal-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="new-pron" placeholder="한글 발음 (예: [애플])" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
-                    <input type="text" id="new-tip" placeholder="발음 팁 (선택사항)" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="new-pron" placeholder="한글 발음 (예: [애플])" class="w-full px-3 py-2 text-sm bg-white border border-cyan-300 rounded-xl focus:outline-none focus:border-teal-500">
+                    <input type="text" id="new-tip" placeholder="발음 팁 (선택사항)" class="w-full px-3 py-2 text-sm bg-white border border-cyan-300 rounded-xl focus:outline-none focus:border-teal-500">
                 </div>
-                <button onclick="addNewWord()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                <button onclick="addNewWord()" class="w-full bg-teal-500 hover:bg-teal-600 text-white text-sm font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-plus"></i> 목록에 추가하기
                 </button>
             </div>
@@ -194,23 +231,23 @@
             <!-- 현재 등록된 단어 목록 (삭제 가능) -->
             <div class="mt-4 flex-1 overflow-y-auto pr-1">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500">현재 단어 목록 (<span id="edit-count">9</span>개)</span>
+                    <span class="text-xs font-bold text-slate-600">현재 단어 목록 (<span id="edit-count" class="text-teal-600">9</span>개)</span>
                     <div class="flex items-center gap-3">
                         <button onclick="clearAllWords()" class="text-xs text-slate-400 hover:text-rose-500 hover:underline font-medium">전체 비우기</button>
-                        <button onclick="restoreDefaultWords()" class="text-xs text-indigo-600 hover:underline font-bold">기본 9단어 복구</button>
+                        <button onclick="restoreDefaultWords()" class="text-xs text-teal-600 hover:underline font-bold">기본 9단어 복구</button>
                     </div>
                 </div>
                 <div id="edit-word-list" class="space-y-1.5"></div>
             </div>
 
-            <button onclick="closeEditModal()" class="mt-4 w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition">
+            <button onclick="closeEditModal()" class="mt-4 w-full bg-slate-800 text-white font-bold py-3 rounded-2xl hover:bg-slate-900 transition">
                 완료
             </button>
         </div>
     </div>
 
     <!-- 안내 메시지 토스트 -->
-    <div id="toast" class="fixed top-16 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-teal-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg border border-cyan-300 opacity-0 pointer-events-none transition-opacity duration-300 z-50">
         메시지
     </div>
 
@@ -355,7 +392,6 @@
             if (list.length === 0) {
                 list = JSON.parse(JSON.stringify(initialWords));
             }
-            // 실행할 때마다 단어 순서를 랜덤으로 섞음
             return shuffleArray(list);
         }
 
@@ -416,8 +452,8 @@
             const instructionEl = document.getElementById('tab-instruction');
             const scoreLabelEl = document.getElementById('score-label');
 
-            const activeClass = 'py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-1';
-            const inactiveClass = 'py-2 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1';
+            const activeClass = 'py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-teal-700 shadow-sm transition flex items-center justify-center gap-1';
+            const inactiveClass = 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:bg-white/15 transition flex items-center justify-center gap-1';
 
             tabPronBtn.className = tab === 'pron' ? activeClass : inactiveClass;
             tabQuizBtn.className = tab === 'quiz' ? activeClass : inactiveClass;
@@ -434,7 +470,7 @@
                 toggleGuideBtn.classList.remove('hidden');
                 checkAllQuizBtn.classList.add('hidden');
                 scoreLabelEl.innerText = '발음 점수';
-                instructionEl.innerText = '💡 단어를 큰 소리로 읽고 스피커 버튼으로 원어민 발음을 확인해 보세요.';
+                instructionEl.innerText = '단어를 큰 소리로 읽고 스피커 버튼으로 원어민 발음을 확인해 보세요!';
             } else if (tab === 'quiz') {
                 quizContainer.classList.remove('hidden');
                 controlsBar.classList.remove('hidden');
@@ -442,7 +478,7 @@
                 toggleGuideBtn.classList.add('hidden');
                 checkAllQuizBtn.classList.remove('hidden');
                 scoreLabelEl.innerText = '스펠링 점수';
-                instructionEl.innerText = '✏️ 한국어 뜻을 보고 알맞은 영어 단어를 입력한 뒤 확인 버튼을 누르세요.';
+                instructionEl.innerText = '한국어 뜻을 보고 알맞은 영어 단어를 입력한 뒤 확인 버튼을 누르세요!';
             } else {
                 historyContainer.classList.remove('hidden');
                 controlsBar.classList.add('hidden');
@@ -471,13 +507,13 @@
 
             if (words.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-12 px-4 bg-white rounded-2xl border-2 border-dashed border-slate-200">
-                        <p class="text-sm font-bold text-slate-500 mb-3">현재 등록된 단어가 없습니다.</p>
+                    <div class="text-center py-12 px-4 bg-white rounded-3xl border-2 border-dashed border-cyan-300">
+                        <p class="text-sm font-bold text-teal-800 mb-3">현재 등록된 단어가 없습니다.</p>
                         <div class="flex justify-center gap-2">
-                            <button onclick="restoreDefaultWords()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition">
+                            <button onclick="restoreDefaultWords()" class="px-4 py-2 bg-teal-500 text-white text-xs font-bold rounded-xl hover:bg-teal-600 transition">
                                 기본 9단어 다시 불러오기
                             </button>
-                            <button onclick="openEditModal()" class="px-4 py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl hover:bg-emerald-100 transition">
+                            <button onclick="openEditModal()" class="px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold rounded-xl hover:bg-amber-100 transition">
                                 + 새 단어 추가
                             </button>
                         </div>
@@ -487,51 +523,51 @@
             }
 
             words.forEach((item, index) => {
-                let borderClass = 'border-slate-200 bg-white';
-                if (item.status === 'correct') borderClass = 'border-emerald-400 bg-emerald-50/40';
-                if (item.status === 'wrong') borderClass = 'border-rose-400 bg-rose-50/40';
+                let borderClass = 'border-cyan-200/90 bg-white';
+                if (item.status === 'correct') borderClass = 'border-teal-400 bg-teal-50/70';
+                if (item.status === 'wrong') borderClass = 'border-rose-400 bg-rose-50/70';
 
                 const card = document.createElement('div');
-                card.className = `word-card rounded-2xl p-4 border-2 shadow-sm ${borderClass}`;
+                card.className = `word-card rounded-3xl p-4 border-2 shadow-sm ${borderClass}`;
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <!-- 번호 및 단어 -->
                         <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                            <span class="w-8 h-8 rounded-2xl bg-cyan-100 text-teal-700 font-black text-xs flex items-center justify-center shrink-0 border border-cyan-200">
                                 ${index + 1}
                             </span>
                             <div class="truncate">
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-2xl font-extrabold tracking-tight text-slate-900">${item.word}</span>
-                                    ${item.isOriginal ? '<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded shrink-0">노트단어</span>' : ''}
+                                    ${item.isOriginal ? '<span class="text-[10px] font-bold bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full shrink-0">핵심</span>' : ''}
                                 </div>
                             </div>
                         </div>
 
                         <!-- 우측 컨트롤: 원어민 발음 듣기 + O/X 채점 버튼 -->
                         <div class="flex items-center gap-1.5 shrink-0 no-print">
-                            <button id="speak-btn-${item.id}" onclick="speakWord('${item.word}', ${item.id})" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 active:scale-90 transition flex items-center justify-center" title="원어민 발음 듣기">
+                            <button id="speak-btn-${item.id}" onclick="speakWord('${item.word}', ${item.id})" class="w-10 h-10 rounded-2xl bg-cyan-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-cyan-200 active:scale-90 transition flex items-center justify-center" title="원어민 발음 듣기">
                                 <i class="fa-solid fa-volume-high text-base"></i>
                             </button>
 
-                            <button onclick="markWord(${item.id}, 'correct')" class="w-10 h-10 rounded-xl font-bold text-base transition active:scale-90 flex items-center justify-center ${item.status === 'correct' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200' : 'bg-slate-100 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600'}" title="정답 (O)">
+                            <button onclick="markWord(${item.id}, 'correct')" class="w-10 h-10 rounded-2xl font-bold text-base transition active:scale-90 flex items-center justify-center ${item.status === 'correct' ? 'bg-teal-500 text-white shadow-md shadow-teal-200' : 'bg-slate-100 text-slate-400 hover:bg-teal-50 hover:text-teal-600'}" title="정답 (O)">
                                 <i class="fa-solid fa-o"></i>
                             </button>
 
-                            <button onclick="markWord(${item.id}, 'wrong')" class="w-10 h-10 rounded-xl font-bold text-base transition active:scale-90 flex items-center justify-center ${item.status === 'wrong' ? 'bg-rose-500 text-white shadow-md shadow-rose-200' : 'bg-slate-100 text-slate-400 hover:bg-rose-50 hover:text-rose-600'}" title="오답 (X)">
+                            <button onclick="markWord(${item.id}, 'wrong')" class="w-10 h-10 rounded-2xl font-bold text-base transition active:scale-90 flex items-center justify-center ${item.status === 'wrong' ? 'bg-rose-400 text-white shadow-md shadow-rose-200' : 'bg-slate-100 text-slate-400 hover:bg-rose-50 hover:text-rose-500'}" title="오답 (X)">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
                     </div>
 
                     <!-- 채점 힌트 영역 (토글 가능) -->
-                    <div class="${showGuide ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-slate-200/80 text-xs">
+                    <div class="${showGuide ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-cyan-100 text-xs">
                         <div class="flex items-center justify-between text-slate-700 font-bold mb-1">
-                            <span>뜻: <span class="text-indigo-600">${item.meaning}</span></span>
-                            <span class="bg-slate-100 px-2 py-0.5 rounded text-slate-800">${item.koreanPron}</span>
+                            <span>뜻: <span class="text-teal-600">${item.meaning}</span></span>
+                            <span class="bg-cyan-50 text-teal-800 border border-cyan-200 px-2 py-0.5 rounded-lg">${item.koreanPron}</span>
                         </div>
                         <p class="text-slate-500 leading-relaxed">
-                            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>${item.tip || '정확한 강세에 유의하여 발음하세요.'}
+                            <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>${item.tip || '정확한 강세에 유의하여 발음하세요.'}
                         </p>
                     </div>
                 `;
@@ -546,13 +582,13 @@
 
             if (words.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-12 px-4 bg-white rounded-2xl border-2 border-dashed border-slate-200">
-                        <p class="text-sm font-bold text-slate-500 mb-3">현재 등록된 단어가 없습니다.</p>
+                    <div class="text-center py-12 px-4 bg-white rounded-3xl border-2 border-dashed border-cyan-300">
+                        <p class="text-sm font-bold text-teal-800 mb-3">현재 등록된 단어가 없습니다.</p>
                         <div class="flex justify-center gap-2">
-                            <button onclick="restoreDefaultWords()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition">
+                            <button onclick="restoreDefaultWords()" class="px-4 py-2 bg-teal-500 text-white text-xs font-bold rounded-xl hover:bg-teal-600 transition">
                                 기본 9단어 다시 불러오기
                             </button>
-                            <button onclick="openEditModal()" class="px-4 py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl hover:bg-emerald-100 transition">
+                            <button onclick="openEditModal()" class="px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold rounded-xl hover:bg-amber-100 transition">
                                 + 새 단어 추가
                             </button>
                         </div>
@@ -562,23 +598,23 @@
             }
 
             words.forEach((item, index) => {
-                let borderClass = 'border-slate-200 bg-white';
-                if (item.quizResult === true) borderClass = 'border-emerald-400 bg-emerald-50/40';
-                if (item.quizResult === false) borderClass = 'border-rose-400 bg-rose-50/40';
+                let borderClass = 'border-cyan-200/90 bg-white';
+                if (item.quizResult === true) borderClass = 'border-teal-400 bg-teal-50/70';
+                if (item.quizResult === false) borderClass = 'border-rose-400 bg-rose-50/70';
 
                 const card = document.createElement('div');
-                card.className = `word-card rounded-2xl p-4 border-2 shadow-sm ${borderClass}`;
+                card.className = `word-card rounded-3xl p-4 border-2 shadow-sm ${borderClass}`;
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2 mb-2.5">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center shrink-0">
+                            <span class="w-8 h-8 rounded-2xl bg-cyan-100 text-teal-700 font-black text-xs flex items-center justify-center shrink-0 border border-cyan-200">
                                 ${index + 1}
                             </span>
                             <div>
                                 <div class="text-base sm:text-lg font-extrabold text-slate-900">${item.meaning}</div>
                             </div>
                         </div>
-                        <button id="speak-quiz-btn-${item.id}" onclick="speakWord('${item.word}', ${item.id}, true)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 active:scale-90 transition flex items-center justify-center shrink-0" title="발음 힌트 듣기">
+                        <button id="speak-quiz-btn-${item.id}" onclick="speakWord('${item.word}', ${item.id}, true)" class="w-9 h-9 rounded-2xl bg-cyan-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-cyan-200 active:scale-90 transition flex items-center justify-center shrink-0" title="발음 힌트 듣기">
                             <i class="fa-solid fa-volume-high text-sm"></i>
                         </button>
                     </div>
@@ -595,19 +631,19 @@
                             autocomplete="off" 
                             autocapitalize="none" 
                             spellcheck="false"
-                            class="flex-1 px-3.5 py-2.5 text-base font-bold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-indigo-500 transition"
+                            class="flex-1 px-3.5 py-2.5 text-base font-bold bg-cyan-50/50 border-2 border-cyan-200 rounded-2xl focus:outline-none focus:bg-white focus:border-teal-500 transition"
                         >
-                        <button onclick="checkSingleQuiz(${item.id})" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold active:scale-95 transition shrink-0">
+                        <button onclick="checkSingleQuiz(${item.id})" class="px-4 py-2.5 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white text-sm font-bold active:scale-95 transition shrink-0 shadow-xs">
                             확인
                         </button>
                     </div>
 
                     <!-- 채점 결과 피드백 영역 -->
                     ${item.quizResult !== null ? `
-                        <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold">
+                        <div class="mt-2.5 pt-2 border-t border-cyan-100 flex items-center justify-between text-xs font-bold">
                             ${item.quizResult 
-                                ? `<span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>정답입니다! (${item.word})</span>` 
-                                : `<span class="text-rose-600"><i class="fa-solid fa-circle-xmark mr-1"></i>오답! 정답: <span class="underline text-slate-900 text-sm ml-1">${item.word}</span></span>`
+                                ? `<span class="text-teal-600"><i class="fa-solid fa-circle-check mr-1"></i>정답입니다! (${item.word})</span>` 
+                                : `<span class="text-rose-500"><i class="fa-solid fa-circle-xmark mr-1"></i>오답! 정답: <span class="underline text-slate-900 text-sm ml-1">${item.word}</span></span>`
                             }
                         </div>
                     ` : ''}
@@ -682,20 +718,20 @@
                 if (enVoice) utterance.voice = enVoice;
 
                 if (btn) {
-                    btn.classList.add('bg-indigo-600', 'text-white');
-                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                    btn.classList.add('bg-teal-500', 'text-white');
+                    btn.classList.remove('bg-cyan-50', 'text-teal-600');
                 }
 
                 utterance.onend = () => {
                     if (btn) {
-                        btn.classList.remove('bg-indigo-600', 'text-white');
-                        btn.classList.add('bg-slate-100', 'text-slate-600');
+                        btn.classList.remove('bg-teal-500', 'text-white');
+                        btn.classList.add('bg-cyan-50', 'text-teal-600');
                     }
                 };
                 utterance.onerror = () => {
                     if (btn) {
-                        btn.classList.remove('bg-indigo-600', 'text-white');
-                        btn.classList.add('bg-slate-100', 'text-slate-600');
+                        btn.classList.remove('bg-teal-500', 'text-white');
+                        btn.classList.add('bg-cyan-50', 'text-teal-600');
                     }
                 };
 
@@ -747,15 +783,15 @@
             const btn = document.getElementById('toggle-guide-btn');
 
             if (showGuide) {
-                icon.className = 'fa-solid fa-eye text-indigo-600';
+                icon.className = 'fa-solid fa-eye text-rose-500';
                 text.innerText = '힌트 표시중';
-                btn.classList.add('bg-indigo-50', 'text-indigo-700');
-                btn.classList.remove('bg-slate-100', 'text-slate-700');
+                btn.classList.add('bg-rose-50', 'text-rose-600');
+                btn.classList.remove('bg-cyan-50', 'text-teal-700');
             } else {
                 icon.className = 'fa-solid fa-eye-slash';
                 text.innerText = '힌트 숨김';
-                btn.classList.remove('bg-indigo-50', 'text-indigo-700');
-                btn.classList.add('bg-slate-100', 'text-slate-700');
+                btn.classList.remove('bg-rose-50', 'text-rose-600');
+                btn.classList.add('bg-cyan-50', 'text-teal-700');
             }
             renderPronWords();
         }
@@ -810,10 +846,10 @@
 
             words.forEach((w, idx) => {
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200';
+                row.className = 'flex items-center justify-between bg-cyan-50/50 px-3 py-2 rounded-xl border border-cyan-200';
                 row.innerHTML = `
                     <div class="truncate pr-2">
-                        <span class="text-xs font-bold text-slate-400 mr-1.5">${idx + 1}.</span>
+                        <span class="text-xs font-bold text-teal-600 mr-1.5">${idx + 1}.</span>
                         <span class="font-bold text-slate-800 text-sm">${w.word}</span>
                         <span class="text-xs text-slate-500 ml-1">(${w.meaning})</span>
                     </div>
@@ -909,7 +945,6 @@
                 testType = '발음 테스트';
                 document.getElementById('modal-title').innerText = '발음 테스트 완료!';
             } else {
-                // 스펠링 퀴즈의 경우 미채점 입력값이 있다면 자동 채점 후 집계
                 words.forEach(w => {
                     if (w.quizResult === null) {
                         const userAns = (w.quizInput || '').trim().toLowerCase();
@@ -931,7 +966,6 @@
             const percent = Math.round((correct / total) * 100);
             document.getElementById('modal-score').innerText = `${correct} / ${total}점 (${percent}%)`;
 
-            // 시험 결과 기록에 추가
             const now = new Date();
             const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
@@ -949,7 +983,7 @@
             const ratio = correct / total;
             let feedback = "";
             if (correct === total) {
-                feedback = "완벽해요! 모든 문제를 정확하게 맞혔습니다! 🎉";
+                feedback = "완벽해요! 한교동과 사유리가 박수를 보냅니다! 🎉";
             } else if (ratio >= 0.75) {
                 feedback = "아주 훌륭해요! 헷갈린 단어만 한 번 더 복습해 볼까요? 👏";
             } else {
@@ -966,7 +1000,7 @@
                 wrongWords.forEach(w => {
                     const badge = document.createElement('button');
                     badge.onclick = () => speakWord(w.word, w.id);
-                    badge.className = 'bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 hover:bg-rose-100';
+                    badge.className = 'bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs px-2.5 py-1.5 rounded-xl flex items-center gap-1 hover:bg-rose-100';
                     badge.innerHTML = `<i class="fa-solid fa-volume-high text-[10px]"></i> ${w.word} (${w.meaning})`;
                     wrongList.appendChild(badge);
                 });
@@ -995,16 +1029,18 @@
             const container = document.getElementById('history-list-container');
             container.innerHTML = '';
 
-            // 상단 요약 및 기록 전체 삭제 헤더
             const headerDiv = document.createElement('div');
-            headerDiv.className = 'flex items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm';
+            headerDiv.className = 'flex items-center justify-between bg-white p-4 rounded-3xl border-2 border-cyan-200 shadow-sm';
             headerDiv.innerHTML = `
-                <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">시험 결과 기록</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">총 <span class="font-bold text-indigo-600">${testHistory.length}회</span>의 테스트 기록이 있습니다.</p>
+                <div class="flex items-center gap-3">
+                    <img src="1797428378548.png" alt="환호하는 한교동" class="w-11 h-11 object-cover rounded-2xl border border-cyan-200 shrink-0">
+                    <div>
+                        <h2 class="text-base font-cute text-teal-800">시험 결과 기록</h2>
+                        <p class="text-xs text-slate-500">총 <span class="font-bold text-rose-500">${testHistory.length}회</span>의 테스트 기록이 있습니다.</p>
+                    </div>
                 </div>
                 ${testHistory.length > 0 ? `
-                    <button onclick="clearAllHistory()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl transition">
+                    <button onclick="clearAllHistory()" class="text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl transition">
                         전체 삭제
                     </button>
                 ` : ''}
@@ -1013,9 +1049,9 @@
 
             if (testHistory.length === 0) {
                 const emptyDiv = document.createElement('div');
-                emptyDiv.className = 'text-center py-14 px-4 bg-white rounded-2xl border-2 border-dashed border-slate-200';
+                emptyDiv.className = 'text-center py-14 px-4 bg-white rounded-3xl border-2 border-dashed border-cyan-300';
                 emptyDiv.innerHTML = `
-                    <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto text-xl mb-3">
+                    <div class="w-12 h-12 bg-cyan-50 text-teal-500 rounded-full flex items-center justify-center mx-auto text-xl mb-3">
                         <i class="fa-solid fa-clipboard-list"></i>
                     </div>
                     <p class="text-sm font-bold text-slate-600">아직 저장된 시험 기록이 없습니다.</p>
@@ -1028,15 +1064,15 @@
             testHistory.forEach((rec) => {
                 const isPerfect = rec.score === rec.total;
                 const badgeColor = rec.type === '발음 테스트'
-                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                    : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    ? 'bg-cyan-50 text-teal-700 border-cyan-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200';
 
                 const card = document.createElement('div');
-                card.className = 'bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5';
+                card.className = 'bg-white rounded-3xl p-4 border-2 border-cyan-200/90 shadow-sm space-y-2.5';
                 card.innerHTML = `
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg border ${badgeColor}">
+                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-xl border ${badgeColor}">
                                 ${rec.type}
                             </span>
                             <span class="text-xs text-slate-400 font-medium">${rec.date}</span>
@@ -1047,30 +1083,30 @@
                     </div>
 
                     <div class="flex items-baseline justify-between pt-1">
-                        <div class="text-xl font-black ${isPerfect ? 'text-emerald-600' : 'text-slate-900'}">
+                        <div class="text-xl font-black ${isPerfect ? 'text-teal-600' : 'text-slate-900'}">
                             ${rec.score} <span class="text-sm font-normal text-slate-400">/ ${rec.total}점</span>
-                            <span class="text-xs font-bold ml-1.5 px-2 py-0.5 rounded-full ${isPerfect ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                            <span class="text-xs font-bold ml-1.5 px-2.5 py-0.5 rounded-full ${isPerfect ? 'bg-teal-100 text-teal-700' : 'bg-cyan-50 text-teal-700'}">
                                 ${rec.percent}%
                             </span>
                         </div>
-                        ${isPerfect ? '<span class="text-xs font-bold text-amber-500"><i class="fa-solid fa-crown mr-1"></i>만점!</span>' : ''}
+                        ${isPerfect ? '<span class="text-xs font-extrabold text-rose-500"><i class="fa-solid fa-crown mr-1 text-amber-400"></i>만점 달성!</span>' : ''}
                     </div>
 
                     ${rec.wrongWords && rec.wrongWords.length > 0 ? `
-                        <div class="pt-2 border-t border-slate-100">
-                            <div class="text-[11px] font-bold text-rose-600 mb-1.5">틀린 단어 (클릭 시 발음 듣기):</div>
+                        <div class="pt-2 border-t border-cyan-100">
+                            <div class="text-[11px] font-bold text-rose-500 mb-1.5">틀린 단어 (클릭 시 발음 듣기):</div>
                             <div class="flex flex-wrap gap-1.5">
                                 ${rec.wrongWords.map(w => `
-                                    <button onclick="speakWord('${w.word}', 0)" class="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded-lg font-bold hover:bg-rose-100 transition flex items-center gap-1">
+                                    <button onclick="speakWord('${w.word}', 0)" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-xl font-bold hover:bg-rose-100 transition flex items-center gap-1">
                                         <i class="fa-solid fa-volume-high text-[10px]"></i>
                                         <span>${w.word}</span>
-                                        <span class="font-normal text-rose-500">(${w.meaning})</span>
+                                        <span class="font-normal text-rose-400">(${w.meaning})</span>
                                     </button>
                                 `).join('')}
                             </div>
                         </div>
                     ` : `
-                        <div class="pt-2 border-t border-slate-100 text-xs font-bold text-emerald-600">
+                        <div class="pt-2 border-t border-cyan-100 text-xs font-bold text-teal-600">
                             <i class="fa-solid fa-circle-check mr-1"></i>틀린 단어 없이 모두 맞혔습니다!
                         </div>
                     `}
@@ -1097,7 +1133,7 @@
 
         // 초기 렌더링 실행
         window.onload = function() {
-            saveWords(); // 실행 시 랜덤 섞인 순서 저장
+            saveWords();
             renderCurrentView();
         };
     </script>
