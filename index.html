@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -713,7 +712,7 @@
             showToast('전체 채점이 완료되었습니다!');
         }
 
-        // --- APK/웹뷰 완벽 호환 원어민 음성 재생 (MP3 폴백 자동 지원) ---
+        // --- APK/웹뷰 완벽 호환 원어민 음성 재생 (다중 MP3 폴백 자동 지원) ---
         let currentAudio = null;
 
         function setSpeakBtnActive(btn, isActive) {
@@ -727,42 +726,60 @@
             }
         }
 
-        function playAudioFallback(text, btn) {
+        function playAudioUrls(urls, index, btn) {
+            if (index >= urls.length) {
+                setSpeakBtnActive(btn, false);
+                showToast('음성 서버 연결 실패: 기기 미디어 볼륨 및 인터넷을 확인해 주세요.');
+                return;
+            }
             try {
                 if (currentAudio) {
                     currentAudio.pause();
                     currentAudio = null;
                 }
-                const encoded = encodeURIComponent(text);
-                // 구글 번역 TTS 오디오 스트림 (APK/웹뷰에서 100% 작동)
-                const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=en&client=tw-ob`;
-                currentAudio = new Audio(url);
+                const audio = new Audio();
+                audio.src = urls[index];
+                audio.preload = 'auto';
+                currentAudio = audio;
                 setSpeakBtnActive(btn, true);
 
-                currentAudio.onended = () => setSpeakBtnActive(btn, false);
-                currentAudio.onerror = () => {
-                    setSpeakBtnActive(btn, false);
-                    showToast('네트워크 연결 또는 기기 미디어 볼륨을 확인해 주세요.');
+                audio.onended = () => setSpeakBtnActive(btn, false);
+                audio.onerror = () => {
+                    // 현재 주소가 막혀 있으면 다음 백업 오디오 주소로 즉시 전환
+                    playAudioUrls(urls, index + 1, btn);
                 };
 
-                const playPromise = currentAudio.play();
+                const playPromise = audio.play();
                 if (playPromise !== undefined) {
                     playPromise.catch(() => {
-                        setSpeakBtnActive(btn, false);
-                        showToast('기기 미디어 볼륨을 켜거나 인터넷 연결을 확인해 주세요.');
+                        playAudioUrls(urls, index + 1, btn);
                     });
                 }
             } catch (err) {
-                setSpeakBtnActive(btn, false);
-                showToast('음성 재생에 실패했습니다.');
+                playAudioUrls(urls, index + 1, btn);
             }
+        }
+
+        function playAudioFallback(text, btn) {
+            const word = encodeURIComponent(text.trim());
+            const lowerWord = encodeURIComponent(text.trim().toLowerCase());
+
+            // 1순위: Youdao 영어 원어민 MP3 (웹뷰 차단 거의 없음)
+            // 2순위: StreamElements TTS (고음질 원어민 음성)
+            // 3순위: Google TTS
+            const urls = [
+                `https://dict.youdao.com/dictvoice?audio=${lowerWord}&type=2`,
+                `https://api.streamelements.com/kappa/v2/speech?voice=Joanna&text=${word}`,
+                `https://translate.google.com/translate_tts?ie=UTF-8&q=${word}&tl=en&client=tw-ob`
+            ];
+            playAudioUrls(urls, 0, btn);
         }
 
         function speakWord(text, id, isQuiz = false) {
             const btnId = isQuiz ? `speak-quiz-btn-${id}` : `speak-btn-${id}`;
             const btn = document.getElementById(btnId);
 
-            // WebView(APK) 환경에서는 바로 MP3 오디오 스트림을 우선 사용
+            // WebView(APK) 환경에서는 바로 다중 MP3 오디오 재생을 우선 사용
             const ua = navigator.userAgent || '';
             const isWebView = /wv|WebView/i.test(ua) || !('speechSynthesis' in window);
 
