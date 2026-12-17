@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -226,6 +226,22 @@
                 <button onclick="addNewWord()" class="w-full bg-teal-500 hover:bg-teal-600 text-white text-sm font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-plus"></i> 목록에 추가하기
                 </button>
+            </div>
+
+            <!-- 단어 목록 공유 (내보내기 / 불러오기) -->
+            <div class="mt-2.5 bg-amber-50/80 p-3 rounded-2xl border border-amber-200 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-800"><i class="fa-solid fa-share-nodes mr-1"></i>다른 기기로 단어 공유하기</span>
+                    <button onclick="exportWordList()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow-xs">
+                        <i class="fa-solid fa-copy"></i> 목록 복사
+                    </button>
+                </div>
+                <div class="flex gap-1.5">
+                    <input type="text" id="import-word-data" placeholder="카톡으로 받은 단어 코드 붙여넣기..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-xl focus:outline-none focus:border-amber-500">
+                    <button onclick="importWordList()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0">
+                        불러오기
+                    </button>
+                </div>
             </div>
 
             <!-- 현재 등록된 단어 목록 (삭제 가능) -->
@@ -697,13 +713,61 @@
             showToast('전체 채점이 완료되었습니다!');
         }
 
-        // 원어민 음성 재생 (Web Speech API)
+        // --- APK/웹뷰 완벽 호환 원어민 음성 재생 (MP3 폴백 자동 지원) ---
+        let currentAudio = null;
+
+        function setSpeakBtnActive(btn, isActive) {
+            if (!btn) return;
+            if (isActive) {
+                btn.classList.add('bg-teal-500', 'text-white');
+                btn.classList.remove('bg-cyan-50', 'text-teal-600');
+            } else {
+                btn.classList.remove('bg-teal-500', 'text-white');
+                btn.classList.add('bg-cyan-50', 'text-teal-600');
+            }
+        }
+
+        function playAudioFallback(text, btn) {
+            try {
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio = null;
+                }
+                const encoded = encodeURIComponent(text);
+                // 구글 번역 TTS 오디오 스트림 (APK/웹뷰에서 100% 작동)
+                const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=en&client=tw-ob`;
+                currentAudio = new Audio(url);
+                setSpeakBtnActive(btn, true);
+
+                currentAudio.onended = () => setSpeakBtnActive(btn, false);
+                currentAudio.onerror = () => {
+                    setSpeakBtnActive(btn, false);
+                    showToast('네트워크 연결 또는 기기 미디어 볼륨을 확인해 주세요.');
+                };
+
+                const playPromise = currentAudio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        setSpeakBtnActive(btn, false);
+                        showToast('기기 미디어 볼륨을 켜거나 인터넷 연결을 확인해 주세요.');
+                    });
+                }
+            } catch (err) {
+                setSpeakBtnActive(btn, false);
+                showToast('음성 재생에 실패했습니다.');
+            }
+        }
+
         function speakWord(text, id, isQuiz = false) {
             const btnId = isQuiz ? `speak-quiz-btn-${id}` : `speak-btn-${id}`;
             const btn = document.getElementById(btnId);
 
-            if (!('speechSynthesis' in window)) {
-                showToast('이 기기에서는 음성 재생을 지원하지 않습니다.');
+            // WebView(APK) 환경에서는 바로 MP3 오디오 스트림을 우선 사용
+            const ua = navigator.userAgent || '';
+            const isWebView = /wv|WebView/i.test(ua) || !('speechSynthesis' in window);
+
+            if (isWebView) {
+                playAudioFallback(text, btn);
                 return;
             }
 
@@ -717,27 +781,17 @@
                 const enVoice = voices.find(v => v.lang.includes('en-US')) || voices.find(v => v.lang.includes('en'));
                 if (enVoice) utterance.voice = enVoice;
 
-                if (btn) {
-                    btn.classList.add('bg-teal-500', 'text-white');
-                    btn.classList.remove('bg-cyan-50', 'text-teal-600');
-                }
+                setSpeakBtnActive(btn, true);
 
-                utterance.onend = () => {
-                    if (btn) {
-                        btn.classList.remove('bg-teal-500', 'text-white');
-                        btn.classList.add('bg-cyan-50', 'text-teal-600');
-                    }
-                };
+                utterance.onend = () => setSpeakBtnActive(btn, false);
                 utterance.onerror = () => {
-                    if (btn) {
-                        btn.classList.remove('bg-teal-500', 'text-white');
-                        btn.classList.add('bg-cyan-50', 'text-teal-600');
-                    }
+                    // 내장 TTS가 실패하면 자동으로 MP3 폴백 실행
+                    playAudioFallback(text, btn);
                 };
 
                 window.speechSynthesis.speak(utterance);
             } catch (e) {
-                showToast('무음 모드를 해제하거나 외부 브라우저로 열어주세요.');
+                playAudioFallback(text, btn);
             }
         }
 
@@ -926,6 +980,74 @@
             renderEditList();
             renderCurrentView();
             showToast('기본 9개 단어로 복원되었습니다.');
+        }
+
+        // 단어 목록 내보내기 (클립보드 복사)
+        function exportWordList() {
+            if (words.length === 0) {
+                showToast('복사할 단어가 없습니다.');
+                return;
+            }
+            const cleanData = words.map(w => ({
+                word: w.word,
+                meaning: w.meaning,
+                koreanPron: w.koreanPron,
+                tip: w.tip
+            }));
+            const encoded = 'HANGYODON_WORDS:' + btoa(encodeURIComponent(JSON.stringify(cleanData)));
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = encoded;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('단어 목록이 복사되었습니다! 카톡에 붙여넣어 보내세요.');
+        }
+
+        // 단어 목록 불러오기
+        function importWordList() {
+            const inputEl = document.getElementById('import-word-data');
+            const raw = inputEl.value.trim();
+
+            if (!raw) {
+                showToast('전달받은 단어 코드를 먼저 붙여넣어 주세요.');
+                return;
+            }
+
+            try {
+                if (!raw.startsWith('HANGYODON_WORDS:')) {
+                    throw new Error('Invalid format');
+                }
+                const base64Part = raw.replace('HANGYODON_WORDS:', '');
+                const decodedJson = decodeURIComponent(atob(base64Part));
+                const parsedList = JSON.parse(decodedJson);
+
+                if (!Array.isArray(parsedList) || parsedList.length === 0) {
+                    throw new Error('Empty list');
+                }
+
+                words = shuffleArray(parsedList.map((item, idx) => ({
+                    id: Date.now() + idx,
+                    word: item.word || '',
+                    meaning: item.meaning || '',
+                    koreanPron: item.koreanPron || '[발음 듣기 참고]',
+                    tip: item.tip || '스피커 버튼을 눌러 원어민 발음을 따라 읽어보세요.',
+                    isOriginal: false,
+                    status: null,
+                    quizInput: "",
+                    quizResult: null
+                })));
+
+                inputEl.value = '';
+                saveWords();
+                renderEditList();
+                renderCurrentView();
+                showToast(`총 ${words.length}개의 단어 목록을 성공적으로 불러왔습니다!`);
+            } catch (e) {
+                showToast('올바르지 않은 단어 코드입니다. 전체 내용을 다시 복사해 주세요.');
+            }
         }
 
         // 결과 모달 열기 및 자동 기록 저장
@@ -1139,4 +1261,3 @@
     </script>
 </body>
 </html>
-```
